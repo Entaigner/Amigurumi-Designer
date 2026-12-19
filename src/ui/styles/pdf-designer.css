@@ -1,0 +1,531 @@
+/* The PDF designer (pdf-designer.js, pdf-page-view.js). Over the whole screen, below
+   pop-ups and cards. Tablet: pages on the left, a hint line on top; phone: both at the bottom. */
+#pdf-designer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.pdf-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  padding-top: max(6px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.pdf-top h2 {
+  flex: 1;
+  margin: 0 8px;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pdf-top [data-act='close'],
+.pdf-top [data-act='undo'],
+.pdf-top [data-act='redo'] {
+  width: var(--tap);
+  padding: 0;
+  font-size: 1.2rem;
+}
+.pdf-main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.pdf-strip {
+  width: 128px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--panel-soft);
+}
+.pdf-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pdf-thumb {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  padding: 4px;
+  border: 2px solid transparent;
+  background: transparent;
+}
+.pdf-thumb.extra canvas {
+  opacity: 0.85;
+  outline: 2px dashed var(--muted);
+  outline-offset: 2px;
+}
+.pdf-thumb[aria-current='page'] {
+  border-color: var(--accent);
+}
+.pdf-thumb canvas {
+  width: 94px;
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+}
+.pdf-thumb span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.pdf-strip > button {
+  flex: none;
+  height: auto;
+  min-height: var(--tap);
+  padding: 8px;
+}
+.pdf-work {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* One row that scrolls sideways: the page never moves when the bar changes. */
+.pdf-bar {
+  white-space: nowrap;
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.pdf-options {
+  position: fixed;
+  z-index: 1;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+}
+.pdf-options[hidden] {
+  display: none;
+}
+.pdf-options-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.pdf-options-kind,
+.pdf-options-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pdf-options .dot {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 4px;
+  vertical-align: -0.15em;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.pdf-options [data-act='bold'] {
+  font-weight: bold;
+}
+.pdf-options [data-act='italic'] {
+  font-style: italic;
+}
+.pdf-bar-hint {
+  margin: 0;
+  min-height: var(--tap);
+  line-height: var(--tap);
+}
+.pdf-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+.pdf-view {
+  isolation: isolate;
+}
+.pdf-view:not(.zoomed) {
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+.pdf-view.zoomed .pdf-others {
+  display: none;
+}
+.pdf-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  margin: auto;
+  padding: 0 16px;
+}
+.pdf-others {
+  display: contents;
+}
+.pdf-other {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+  opacity: 0.85;
+  touch-action: pan-x;
+}
+.pdf-other canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pdf-other.drop {
+  opacity: 1;
+  outline: 3px solid var(--accent);
+}
+.pdf-sheet {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.15);
+  touch-action: none;
+}
+.pdf-fit {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.2);
+}
+.pdf-sheet canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pdf-frame {
+  position: absolute;
+  border: 1.5px dashed var(--accent);
+  pointer-events: none;
+}
+.pdf-frame.locked {
+  border-style: dotted;
+  border-color: var(--muted);
+}
+.pdf-frame.locked button:not(.pdf-gear),
+.pdf-frame.cropping button:not(.pdf-gear),
+.pdf-frame.narrow .pdf-side.n,
+.pdf-frame.narrow .pdf-side.s {
+  display: none;
+}
+.pdf-frame.short .pdf-side.e {
+  left: calc(100% + 44px);
+}
+.pdf-frame.short .pdf-side.w {
+  left: -44px;
+}
+.pdf-frame.cropping {
+  border: 2px solid var(--accent);
+}
+.pdf-crop-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 4px;
+}
+.pdf-crop-zoom input {
+  width: 140px;
+}
+.pdf-corner,
+.pdf-turn {
+  position: absolute;
+  width: var(--tap);
+  height: var(--tap);
+  min-height: 0;
+  padding: 0;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+}
+.pdf-corner::after {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+}
+.pdf-corner.nw {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+.pdf-corner.ne {
+  left: 100%;
+  top: 0;
+  cursor: nesw-resize;
+}
+.pdf-corner.sw {
+  left: 0;
+  top: 100%;
+  cursor: nesw-resize;
+}
+.pdf-corner.se {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+.pdf-side::after {
+  inset: 17px 12px;
+}
+.pdf-side.e::after,
+.pdf-side.w::after {
+  inset: 12px 17px;
+}
+.pdf-side.n {
+  left: 50%;
+  top: 0;
+  cursor: ns-resize;
+}
+.pdf-side.s {
+  left: 50%;
+  top: 100%;
+  cursor: ns-resize;
+}
+.pdf-side.e {
+  left: 100%;
+  top: 50%;
+  cursor: ew-resize;
+}
+.pdf-side.w {
+  left: 0;
+  top: 50%;
+  cursor: ew-resize;
+}
+.pdf-gear {
+  position: absolute;
+  width: var(--tap);
+  height: var(--tap);
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  color: var(--accent);
+  pointer-events: auto;
+}
+.pdf-gear[data-place='above'] {
+  right: 0;
+  top: -66px;
+}
+.pdf-gear[data-place='below'] {
+  right: 0;
+  top: calc(100% + 22px);
+}
+.pdf-gear[data-place='inside'] {
+  right: 22px;
+  top: 22px;
+}
+.pdf-gear[data-place='side'] {
+  left: 100%;
+  top: -66px;
+}
+.pdf-turn {
+  left: 50%;
+  top: -44px;
+  color: var(--accent);
+  font-size: 1.2rem;
+  cursor: grab;
+}
+.pdf-guides i {
+  position: absolute;
+  pointer-events: none;
+  background: var(--lit);
+}
+.pdf-guides .v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.pdf-guides .h {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.pdf-typing {
+  position: absolute;
+  margin: 0;
+  padding: 2px;
+  min-height: 44px;
+  border: 2px solid var(--accent);
+  font: inherit;
+  resize: none;
+}
+.pdf-start {
+  flex: 1;
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+.pdf-start {
+  width: min(760px, 100%);
+}
+.pdf-start > p {
+  margin-bottom: 16px;
+}
+.pdf-start .choices {
+  grid-template-columns: 1fr;
+}
+.pdf-designs {
+  width: 400px;
+}
+.pdf-designs p {
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+}
+.pdf-design-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pdf-design {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  height: auto;
+  padding: 8px;
+  text-align: left;
+}
+.pdf-design[aria-pressed='true'] {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+}
+.pdf-design small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.pdf-design-pages {
+  display: flex;
+  gap: 4px;
+  min-height: 101px;
+  margin-bottom: 4px;
+}
+.pdf-design-pages canvas {
+  width: 71px;
+  height: 101px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+.pdf-note {
+  min-height: 1.4em;
+  margin: 0;
+  padding: 4px 12px 8px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .pdf-top {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .pdf-top button {
+    padding: 0 6px;
+    font-size: 0.9rem;
+  }
+  .pdf-top h2 {
+    display: none;
+  }
+  .pdf-top [data-act='look'] {
+    margin-left: auto;
+  }
+  .pdf-main {
+    flex-direction: column-reverse;
+  }
+  .pdf-strip {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pdf-thumbs {
+    flex: none;
+    flex-direction: row;
+  }
+  .pdf-thumb {
+    width: auto;
+  }
+  .pdf-thumb canvas {
+    width: 52px;
+  }
+  .pdf-strip > button {
+    width: 80px;
+  }
+  .pdf-word {
+    display: none;
+  }
+  .pdf-bar {
+    order: 2;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .pdf-note {
+    order: 1;
+  }
+}
+.pdf-margins {
+  position: absolute;
+  border: 1px dashed var(--line);
+  pointer-events: none;
+}
+.pdf-setup h3 {
+  margin: 6px 0;
+  font-size: 0.95rem;
+}
+.pdf-setup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+.pdf-setup-row input[type='number'] {
+  width: 5em;
+  min-height: var(--tap);
+}
+.pdf-setup-row.wide {
+  flex-direction: column;
+  align-items: stretch;
+}

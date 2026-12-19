@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#c2577a" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Amigurumi Designer</title>
+  </head>
+  <body>
+    <!-- The layout with movable panels. Every text comes from src/ui/strings.js. -->
+    <header id="menubar"></header>
+    <div id="work">
+      <aside id="dock-left" class="dock" hidden></aside>
+      <main id="stage">
+        <div id="stage-look"></div>
+        <div id="stage-zoom"></div>
+        <button type="button" id="side-view" hidden></button>
+        <div id="selection" hidden></div>
+        <div id="ends" hidden></div>
+        <div id="start-dots" hidden></div>
+        <div id="quick-bar" hidden></div>
+        <div id="empty-toy" hidden></div>
+        <div id="making" hidden></div>
+        <div id="toast" role="status" aria-live="polite" hidden></div>
+        <footer id="status"></footer>
+      </main>
+      <aside id="dock-right" class="dock" hidden></aside>
+      <div id="float-layer"></div>
+    </div>
+    <aside id="dock-bottom" class="dock" hidden></aside>
+    <nav id="mobile-menu"></nav>
+    <!-- Moved into their panels by app.js. -->
+    <div id="parked" hidden>
+      <div id="options"></div>
+      <nav id="toolbar"></nav>
+      <div id="part-card" hidden></div>
+    </div>
+    <section id="outline-editor" aria-label="Outline" hidden></section>
+    <div id="pdf-designer" role="dialog" aria-modal="true" hidden></div>
+    <div id="busy" role="status" aria-live="polite" hidden></div>
+    <div id="popup" role="menu" hidden></div>
+    <div id="overlay" hidden></div>
+    <script type="module" src="/src/ui/main.js"></script>
+  </body>
+</html>

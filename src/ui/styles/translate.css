@@ -1,0 +1,101 @@
+/* ---------- translating setup (i18n/translate-mode.js) ---------- */
+#translate-strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  padding: 6px 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+#translate-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(0 0 0 / 0.35);
+}
+#translate-layer[hidden] {
+  display: none;
+}
+.tr-card {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.25);
+}
+.tr-card h2 {
+  margin: 0;
+}
+.tr-label {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.tr-english,
+.tr-preview {
+  margin: 0;
+  padding: 8px;
+  background: var(--panel-soft);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.tr-note,
+.tr-problems {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.tr-problems {
+  padding-left: 1.2em;
+}
+.tr-card textarea,
+.tr-card input,
+.tr-card select {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  box-sizing: border-box;
+}
+.tr-editor,
+.tr-tries {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tr-case,
+.tr-try {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.tr-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tr-list button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.tr-own {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

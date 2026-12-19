@@ -1,0 +1,1373 @@
+/* Pieces inside the workspace: choices, picture grids, pop-up menus, panels, the parts list,
+   properties, the selection box, messages, dialogs and the pattern document. */
+
+/* ---------- toggles and choices ---------- */
+button.toggle[aria-pressed='true'],
+.choice[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  text-align: left;
+  height: auto;
+}
+.choice small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- picture grids (add part, start screen) ---------- */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  height: auto;
+}
+.pick-icon {
+  font-size: 2rem;
+}
+
+/* ---------- pop-up menus ---------- */
+#popup {
+  position: fixed;
+  z-index: 35;
+  min-width: 220px;
+  max-width: calc(100vw - 16px);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#popup button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+#popup button:not(:disabled):hover,
+#popup button:focus-visible {
+  background: var(--accent-soft);
+}
+#popup .check {
+  width: 1em;
+  color: var(--accent);
+}
+#popup .label {
+  flex: 1;
+}
+#popup hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+#popup.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 84px);
+  max-width: calc(100vw - 16px);
+}
+#popup.grid .wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+#popup [aria-pressed='true'] {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+}
+#popup.grid .pick-icon svg {
+  width: 36px;
+  height: 36px;
+}
+#popup.grid .pick-icon .dot {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+}
+#popup.grid button {
+  flex-direction: column;
+  justify-content: center;
+  height: auto;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+/* ---------- parts (layers) ---------- */
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.rows li.indent .row {
+  margin-left: 18px;
+  width: calc(100% - 18px);
+}
+.rows .row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.rows .row .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rows .row .names {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rows .row .place {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.rows .row:has(.place) {
+  height: auto;
+  min-height: var(--tap);
+}
+.rows .row[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+/* Holding a row (row-drag.js): a swipe still scrolls, a long press is not the browser's. */
+.rows .row[data-id],
+.rows .row[data-piece] {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.rows .row.dragging {
+  opacity: 0.4;
+}
+.rows .row.drop-ok {
+  border-color: var(--lit);
+  box-shadow: inset 0 0 0 1px var(--lit);
+}
+.rows .row.drop-ok.drop-over,
+.drop-zone.drop-over {
+  background: var(--lit-soft);
+}
+.row-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  opacity: 0.9;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+}
+.row-ghost .name {
+  flex: 1;
+}
+.drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin: 8px 0;
+  border: 2px dashed var(--lit);
+  border-radius: 10px;
+  color: var(--lit);
+  text-align: center;
+}
+.drop-zone[hidden] {
+  display: none;
+}
+/* "Move here" between the items while a group or a part on its own is held. */
+.rows .slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 2px dashed var(--lit);
+  border-radius: 10px;
+  color: var(--lit);
+}
+.rows .slot.drop-over {
+  background: var(--lit-soft);
+}
+.rows .slot[hidden] {
+  display: none;
+}
+.rows .letter {
+  width: 1.2em;
+  text-align: center;
+}
+.dot.big {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+}
+.rows .rename {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+.rows .rename input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+}
+.small {
+  font-size: 0.85rem;
+  margin: 0 0 8px;
+}
+.rows .eye {
+  width: var(--tap);
+  padding: 0;
+}
+.rows li.is-hidden .row {
+  opacity: 0.5;
+}
+.rows .warn {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-radius: 8px;
+}
+.badge {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.badge.warn {
+  color: var(--warn);
+}
+.panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.panel-foot button {
+  flex: 1 1 auto;
+  padding: 0 10px;
+}
+
+/* ---------- properties ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+.field input[type='range'] {
+  width: 100%;
+  min-height: var(--tap);
+  accent-color: var(--accent);
+}
+.yarn-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.yarn-pick .name {
+  flex: 1;
+}
+[data-paired] {
+  margin-bottom: 8px;
+}
+.nudges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.edits {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.edits span {
+  flex: 1;
+}
+
+/* ---------- part card: floats over the toy; a bottom sheet on phones ---------- */
+#part-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-height: calc(100% - 24px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
+}
+#part-card[hidden] {
+  display: none;
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  touch-action: none;
+}
+.card-head .grip {
+  display: none;
+}
+.card-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-color: transparent;
+}
+.card-name:read-only,
+.card-name:read-only:focus {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.card-name:focus {
+  border-color: var(--line);
+}
+.card-head button {
+  width: var(--tap);
+  padding: 0;
+}
+.card-body {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 10px 12px 4px;
+}
+#part-card.folded .card-body {
+  display: none;
+}
+#part-card.folded .card-head {
+  border-bottom: 0;
+}
+.shape-pick {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.choice-row button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+}
+
+/* ---------- outline editor: over the side panels; a bottom sheet on phones ---------- */
+#outline-editor {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  box-shadow: -6px 0 24px rgb(0 0 0 / 0.12);
+}
+#outline-editor[hidden] {
+  display: none;
+}
+.outline-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.outline-head b {
+  flex: 1;
+}
+.outline-head [aria-pressed='true'] {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+}
+.outline-hint {
+  margin: 6px 10px;
+  font-size: 0.85rem;
+}
+.outline-draw {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.outline-draw canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.outline-grid {
+  position: absolute;
+  left: 10px;
+  bottom: 6px;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+.outline-point {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  transform: translate(16px, -50%);
+}
+.outline-point.left-of {
+  transform: translate(calc(-100% - 16px), -50%);
+}
+.outline-point[hidden] {
+  display: none;
+}
+@media (max-width: 899px) {
+  #outline-editor {
+    top: auto;
+    left: 0;
+    width: 100vw;
+    height: 52dvh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}
+.shape-pick button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: auto;
+  padding: 6px 2px;
+  font-size: 0.8rem;
+}
+.shape-pick svg {
+  width: 28px;
+  height: 28px;
+}
+.shape-pick [aria-pressed='true'] {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+}
+.size-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.size-count input {
+  width: 5.5em;
+  min-height: var(--tap);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  color: var(--ink);
+}
+.made-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+.made-line span {
+  flex: 1;
+}
+/* The text on its own line above the buttons. */
+.made-line.stacked {
+  flex-wrap: wrap;
+}
+.made-line.stacked span {
+  flex-basis: 100%;
+}
+/* Where a piece starts: one button per part end. */
+.start-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* Stuffing marks: "After Rnd [14] − + ✕", then How firmly. */
+.stuff-mark {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.stuff-mark > span {
+  flex: 1;
+  white-space: nowrap;
+}
+.stuff-mark input {
+  width: 4em;
+  min-height: var(--tap);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  color: var(--ink);
+}
+.stuff-mark button {
+  padding: 0;
+}
+.stuff-firm {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+#part-card .warn {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.85rem;
+}
+#part-card details {
+  border-top: 1px solid var(--line);
+}
+#part-card summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+#part-card details > :not(summary) {
+  margin-bottom: 10px;
+}
+@media not all and (min-width: 900px) and (orientation: landscape) {
+  #part-card.sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 40%;
+    max-height: none;
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  #part-card.sheet.full {
+    height: 100%;
+  }
+  .card-head {
+    padding-top: 0;
+    cursor: default;
+  }
+  .card-head .grip {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 28px;
+  }
+  .card-head .grip::after {
+    content: '';
+    width: 44px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  .card-head [data-action='fold'] {
+    display: none;
+  }
+}
+
+/* ---------- empty toy: what to do, and the button ---------- */
+#empty-toy {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(360px, calc(100% - 32px));
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  text-align: center;
+}
+#empty-toy[hidden] {
+  display: none;
+}
+
+/* ---------- selection box on the toy ---------- */
+#selection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+#selection .box {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px dashed var(--accent);
+}
+.corner {
+  position: absolute;
+  width: var(--tap);
+  height: var(--tap);
+  min-height: 0;
+  padding: 0;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: nwse-resize;
+}
+.corner::after {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+}
+.corner.nw {
+  left: var(--x);
+  top: var(--y);
+}
+.corner.ne {
+  left: calc(var(--x) + var(--size));
+  top: var(--y);
+  cursor: nesw-resize;
+}
+.corner.sw {
+  left: var(--x);
+  top: calc(var(--y) + var(--size));
+  cursor: nesw-resize;
+}
+.corner.se {
+  left: calc(var(--x) + var(--size));
+  top: calc(var(--y) + var(--size));
+}
+
+/* ---------- side view (side-view.js; the scene draws into its place) ---------- */
+#side-view {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  width: clamp(120px, 22%, 220px);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+  cursor: pointer;
+}
+#side-view[hidden] {
+  display: none;
+}
+#side-view .side-label {
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+@media not all and (min-width: 900px) and (orientation: landscape) {
+  #side-view {
+    top: 12px;
+    bottom: auto;
+    width: clamp(96px, 30%, 160px);
+  }
+}
+
+/* ---------- end dots and thickness rings (end-handles.js) ---------- */
+#ends {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+#ends > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.end-ring[hidden],
+.ring-knob[hidden] {
+  display: none;
+}
+.end-ring {
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+  /* A light edge inside and out, so the ring shows on a toy of the same colour. */
+  box-shadow:
+    0 0 0 1.5px rgb(255 255 255 / 0.75),
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.75);
+}
+.end-dot,
+.ring-knob {
+  width: var(--tap);
+  height: var(--tap);
+  min-height: 0;
+  padding: 0;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: move;
+}
+.end-dot::after,
+.ring-knob::after {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  background: var(--accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+.ring-knob {
+  cursor: ew-resize;
+}
+.ring-knob::after {
+  inset: 14px;
+  border: 3px solid var(--accent);
+  background: var(--panel);
+}
+
+/* ---------- start dots of the chosen group (start-dots.js) ---------- */
+#start-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.start-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tap);
+  height: var(--tap);
+  min-height: 0;
+  padding: 0;
+  margin: -22px 0 0 -22px;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+.start-dot::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+.start-dot[aria-pressed='true']::after {
+  background: var(--accent);
+  border-color: var(--panel);
+}
+
+/* ---------- toast ---------- */
+/* Inside the toy area, so it sits just above the status bar on every screen. */
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  font-size: 0.95rem;
+}
+#toast span {
+  padding: 6px 0;
+}
+#toast button {
+  background: transparent;
+  color: var(--focus);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+/* ---------- overlay cards ---------- */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(43 42 40 / 0.45);
+}
+#overlay .card {
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#overlay .card.wide {
+  width: min(560px, 100%);
+}
+#overlay .card.large {
+  width: min(1000px, 100%);
+}
+/* A computer screen has room: cards with something to read take most of it. */
+@media (min-width: 900px) and (orientation: landscape) {
+  #overlay .card.wide {
+    width: 75vw;
+  }
+  #overlay .card.large {
+    width: min(max(75vw, 1000px), 100%);
+  }
+}
+
+/* ---------- About you (pdf-maker-form.js) ---------- */
+/* .card-actions: the buttons at the foot of a question card (dialogs.js showConfirm). */
+.pdf-row,
+.pdf-actions,
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pdf-actions,
+.card-actions {
+  justify-content: flex-end;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.swatch-pick {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.swatch-pick[aria-pressed='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+#overlay .card p,
+#overlay .card ul {
+  margin: 0;
+  line-height: 1.45;
+}
+#overlay .card ul {
+  padding-left: 20px;
+}
+#overlay .rule {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+/* Help (dialogs.js showHelpSearch): the search stays on top, the list scrolls. */
+.help-list {
+  flex: 1 1 50vh;
+  min-height: 0;
+  overflow-y: auto;
+}
+.help-list summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+  cursor: pointer;
+}
+.help-list details {
+  border-bottom: 1px solid var(--line);
+}
+.help-list details p {
+  padding-bottom: 12px;
+}
+.areas {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+.areas dt {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.areas dd {
+  margin: 0;
+}
+kbd {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+/* ---------- pattern document ---------- */
+.part {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.part > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--line);
+}
+.materials ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.materials li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.part .swatch {
+  border: 1px solid var(--line);
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: none;
+}
+.part > header h2 {
+  font-size: 1rem;
+  margin: 0;
+  flex: 1;
+}
+.part > header small {
+  color: var(--muted);
+}
+.part .attach {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  background: var(--info-soft);
+  border-bottom: 1px solid var(--line);
+}
+.part .warn {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-bottom: 1px solid var(--line);
+}
+.part ol {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.part li button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  padding: 6px 12px;
+  background: transparent;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
+}
+.part li button b {
+  font-family: system-ui, sans-serif;
+}
+.part li button.on {
+  background: var(--accent-soft);
+}
+#overlay .card .limit {
+  display: block;
+  margin: 12px 0;
+}
+#overlay .card .limit input {
+  width: 100%;
+  min-height: 44px;
+}
+.pattern-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 1;
+}
+.pattern-text textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: none;
+  overflow: hidden;
+}
+.pattern-text textarea:focus {
+  border-style: solid;
+  background: var(--panel, #fff);
+}
+.part .pattern-text button {
+  flex: none;
+  width: auto;
+  padding: 0;
+  text-align: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+/* A slim row; its touch area reaches over the lines next to it (44 px). */
+.part .add-text {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  text-align: center;
+  opacity: 0.75;
+}
+.part .add-text::after {
+  content: '';
+  position: absolute;
+  inset: -12px 25%;
+}
+.part li.note {
+  padding: 6px 12px 0;
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.abbr {
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 4px 2px 24px;
+}
+.rows li.design {
+  margin-bottom: 10px;
+}
+.rows li.design .row {
+  grid-column: 1 / -1;
+}
+.rows li.design .row,
+.rows li.piece .row {
+  font-weight: 600;
+}
+.piece-mark {
+  width: 1.2em;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- quick bar (next to the chosen part) ---------- */
+#quick-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  max-width: calc(100% - 16px);
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+}
+#quick-bar[hidden],
+#quick-bar.grouping .quick-tools,
+#quick-bar:not(.grouping) .quick-grouping {
+  display: none;
+}
+.quick-tools,
+.quick-grouping {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#quick-bar button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  font-size: 0.72rem;
+  line-height: 1.1;
+}
+#quick-bar .icon {
+  font-size: 1.05rem;
+}
+#quick-bar .dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line);
+}
+#quick-bar [data-action='delete'] {
+  color: var(--danger);
+}
+.quick-grouping .hint {
+  max-width: 260px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  color: var(--lit);
+  font-weight: 600;
+}
+
+/* ---------- See it made ---------- */
+#making {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  pointer-events: none; /* the toy below can still be turned */
+}
+#making[hidden] {
+  display: none;
+}
+#making > * {
+  pointer-events: auto;
+}
+.making-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+}
+.making-caption p {
+  flex: 1;
+  min-width: 12em;
+  margin: 0;
+  min-height: var(--tap);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.making-line {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9rem;
+}
+.making-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+}
+.making-track {
+  position: relative;
+}
+.making-track input {
+  width: 100%;
+  min-height: var(--tap);
+  margin: 0;
+  accent-color: var(--accent);
+}
+.making-marks span {
+  position: absolute;
+  bottom: 2px;
+  width: 2px;
+  height: 10px;
+  background: var(--muted);
+  pointer-events: none;
+}
+.making-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.making-buttons [data-act='play'] {
+  min-width: 112px;
+  justify-content: center;
+}
+.making-buttons button {
+  padding: 0 10px;
+}
+.resting {
+  opacity: 0.45;
+}
+.part li.now {
+  background: var(--lit-soft);
+}
+.part li.now button {
+  font-weight: 600;
+}
+
+/* A name the app made up: warning colour and a hint, to invite an own name. */
+.card-name.made {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-color: var(--warn);
+  border-style: dashed;
+}
+.card-made {
+  margin: 0;
+  padding: 2px 12px 8px;
+  font-size: 0.85rem;
+  color: var(--warn);
+}
+.card-made[hidden] {
+  display: none;
+}
+.row .name.made {
+  color: var(--warn);
+  font-style: italic;
+}
+
+/* ---------- making a whole design: over the app, the menu bar stays usable ---------- */
+#busy {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(43 42 40 / 0.25);
+  /* Quick loads end before it shows; it takes the taps at once all the same. */
+  animation: busy-in 0.2s ease-out 0.12s both;
+}
+#busy .busy-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(420px, 100%);
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.18);
+}
+#busy p {
+  flex: 1;
+  margin: 0;
+}
+#busy .spinner {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 4px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  /* A transform turns on its own while the page is busy drawing the toy. */
+  animation: busy-turn 0.9s linear infinite;
+}
+@keyframes busy-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes busy-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #busy .spinner {
+    animation-duration: 2.4s;
+  }
+}

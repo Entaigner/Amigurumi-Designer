@@ -1,0 +1,38 @@
+# On a version tag (v1.0.0, …): check, make the download build and attach it to the tag's
+# GitHub Release as amigurumi-designer-<tag>.zip. Unzip it and open index.html: no install needed.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:local
+      - name: Zip the download build
+        run: |
+          name="amigurumi-designer-${GITHUB_REF_NAME}"
+          mv dist-local "$name"
+          zip -r "$name.zip" "$name"
+      - name: Attach it to the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip="amigurumi-designer-${GITHUB_REF_NAME}.zip"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$zip" --title "$GITHUB_REF_NAME" --generate-notes
+          fi

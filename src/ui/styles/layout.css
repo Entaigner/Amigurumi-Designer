@@ -1,0 +1,703 @@
+/* The layout with movable panels: top bar; the toy between the left and right
+   docks; the bottom dock (shapes) below. Phones and portrait tablets: the toy, the panels as sheets
+   and a menu at the bottom. */
+body {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#work {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+#float-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+#float-layer > * {
+  pointer-events: auto;
+}
+
+/* ---------- menu bar ---------- */
+#menubar {
+  grid-area: menubar;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+#menubar .mark {
+  font-size: 1.3rem;
+  padding: 0 4px;
+}
+#menubar .menus {
+  display: flex;
+}
+#menubar .menu {
+  border-color: transparent;
+  background: transparent;
+  padding: 0 10px;
+}
+#menubar .menu[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+#menubar .title {
+  flex: 0 1 260px;
+  min-width: 0;
+  margin-left: 12px;
+}
+#menubar .title input {
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+}
+#menubar .title input:focus {
+  border-color: var(--line);
+  background: var(--panel);
+}
+#menubar .saved {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+#menubar .grow {
+  flex: 1;
+}
+#menubar [data-action] {
+  white-space: nowrap;
+  padding: 0 10px;
+}
+
+/* ---------- options bar ---------- */
+#options {
+  grid-area: options;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--line);
+  min-height: calc(var(--tap) + 8px);
+}
+.opt-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.opt-tools > * {
+  flex: none;
+}
+.opt-view {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.opt-view select {
+  min-height: var(--tap);
+}
+.opt-icon {
+  min-width: var(--tap);
+  padding: 0;
+}
+.opt-tool {
+  font-weight: 600;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.opt-label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.opt-seg button {
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.opt-add {
+  min-width: var(--tap);
+  font-weight: 600;
+}
+.opt-drop {
+  display: none;
+  white-space: nowrap;
+}
+#options .toggle {
+  white-space: nowrap;
+}
+
+/* ---------- toolbar ---------- */
+#toolbar {
+  grid-area: toolbar;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 4px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.tool {
+  width: 64px;
+  min-height: 56px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  border-color: transparent;
+  background: transparent;
+}
+.tool-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.tool[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* the top bar */
+#menubar .checks {
+  color: var(--warn);
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  gap: 4px;
+}
+#menubar [aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+#menubar [data-action] .word {
+  margin-left: 4px;
+}
+
+/* ---------- toy ---------- */
+#stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+/* The Look select, always on the toy (top left). Pattern and See it made are in the top bar. */
+#stage-look {
+  position: absolute;
+  z-index: 4;
+  left: 10px;
+  top: 10px;
+}
+#stage-look .opt-view {
+  display: flex;
+}
+#stage-look .opt-icon {
+  display: none;
+}
+#stage-look .opt-view {
+  position: relative;
+}
+/* A small picture button; its menu holds the Look and the Grid. */
+#stage-look .look-button {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+#stage-look .look-button[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+#stage-look .look-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 190px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+}
+#stage-look .look-menu[hidden] {
+  display: none;
+}
+#stage-look select,
+#stage-look .look-menu .toggle {
+  min-height: var(--tap);
+  border-radius: 10px;
+}
+/* What the tool does now, and the views and zoom: along the bottom of the toy. */
+#status {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 10px;
+  pointer-events: none;
+  min-width: 0;
+}
+#status > * {
+  pointer-events: auto;
+}
+.status-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none !important;
+}
+.status-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: none;
+}
+.status-tools button {
+  padding: 0 10px;
+  background: rgb(255 255 255 / 0.92);
+}
+
+/* ---------- docks and panels ---------- */
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: none;
+  width: var(--size, 300px);
+  min-height: 0;
+  overflow: hidden;
+  background: var(--line);
+}
+#dock-bottom {
+  flex-direction: row;
+  width: auto;
+  height: var(--size, 128px);
+}
+.dock-resizer {
+  flex: none;
+  width: 6px;
+  cursor: col-resize;
+  background: var(--panel-soft);
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  touch-action: none;
+}
+.dock-resizer.bottom {
+  width: auto;
+  height: 6px;
+  cursor: row-resize;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.dpanel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  background: var(--panel);
+  position: relative;
+}
+.dpanel.folded {
+  flex: none;
+}
+.dpanel.folded .dpanel-body {
+  display: none;
+}
+.dock:not(#dock-bottom) .dpanel[data-dpanel='tools'] {
+  flex: none;
+  max-height: 55%;
+}
+.dpanel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 4px 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-soft);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.dpanel-grip {
+  color: var(--muted);
+}
+.dpanel-name {
+  font-weight: 600;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.dpanel-sub {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dpanel-extra {
+  display: flex;
+  gap: 4px;
+}
+.dpanel-extra button {
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.dpanel-btn {
+  min-height: 36px;
+  width: 36px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.dpanel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.dpanel.floating {
+  position: absolute;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.18);
+  overflow: hidden;
+}
+.dpanel.dragging {
+  position: fixed;
+  z-index: 60;
+  opacity: 0.92;
+  pointer-events: none;
+}
+.dpanel-resize {
+  display: none;
+}
+.dpanel.floating .dpanel-resize {
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, var(--line) 50%);
+  touch-action: none;
+}
+.dock-hint {
+  position: absolute;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--accent);
+  background: rgb(194 87 122 / 0.12);
+  color: var(--accent);
+  font-weight: 600;
+  pointer-events: none;
+}
+.dock-empty {
+  margin: 16px;
+  color: var(--muted);
+}
+/* The parts' card inside This part. */
+body .dpanel #part-card {
+  position: static;
+  width: auto;
+  max-height: none;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none !important;
+}
+body .dpanel #part-card .card-head {
+  cursor: default;
+}
+body .dpanel #part-card [data-action='fold'],
+body .dpanel #part-card .grip {
+  display: none;
+}
+/* Tools: the tools in rows, their options below. */
+.dpanel #toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.dpanel #toolbar .tool {
+  width: auto;
+}
+.dpanel #options {
+  display: block;
+  padding: 6px 8px 10px;
+  border: 0;
+  background: none;
+  min-height: 0;
+}
+.dpanel .opt-tools,
+.dpanel #options .opt-seg,
+.dpanel #options .opt {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+/* ---------- the shape tray ---------- */
+.tray-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px 0;
+}
+.tray-tabs [role='tab'] {
+  border-radius: 999px;
+  padding: 0 14px;
+}
+.tray-tabs [aria-selected='true'],
+.tray-tabs .toggle[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.tray-tabs .toggle {
+  margin-left: auto;
+}
+.tray-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+}
+#dock-bottom .tray-tiles {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.tray-tiles .tile {
+  flex: none;
+  width: 84px;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+.tray-tiles .tile span {
+  color: var(--ink);
+}
+.tray-tiles .tile svg {
+  width: 34px;
+  height: 34px;
+}
+.tray-tiles .saved-tile {
+  position: relative;
+  width: 124px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.saved-add {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+}
+.saved-add small {
+  color: var(--muted);
+}
+.saved-dots {
+  display: flex;
+  gap: 2px;
+}
+.saved-dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgb(0 0 0 / 0.15);
+}
+.saved-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.tray-empty {
+  margin: 4px 8px;
+  color: var(--muted);
+  max-width: 520px;
+}
+/* My shapes: to and from a file, and the iPhone/iPad tip. */
+.tray-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px;
+}
+.tray-tip {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--warn-soft);
+  color: var(--ink);
+  font-size: 0.85rem;
+  max-width: 520px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 14px;
+}
+
+/* ---------- phones and portrait tablets: sheets and the menu below ---------- */
+#mobile-menu {
+  display: none;
+}
+@media not all and (min-width: 900px) and (orientation: landscape) {
+  .dock,
+  .dock-resizer {
+    display: none !important;
+  }
+  #mobile-menu {
+    display: flex;
+    flex: none;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+  }
+  #mobile-menu button {
+    flex: 1;
+    min-width: 0;
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 2px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.72rem;
+  }
+  #mobile-menu button span:first-child {
+    font-size: 1.1rem;
+  }
+  #mobile-menu [aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .dpanel.sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 55%;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 0.18);
+    overflow: hidden;
+  }
+  .dpanel.sheet[data-dpanel='pattern'],
+  .dpanel.sheet[data-dpanel='card'] {
+    height: 70%;
+  }
+  .dpanel.sheet[data-dpanel='shapes'] {
+    height: auto;
+    max-height: 60%;
+  }
+  .dpanel.sheet .dpanel-grip,
+  .dpanel.sheet [data-dock-act='fold'] {
+    display: none;
+  }
+  .dpanel.sheet .dpanel-head {
+    cursor: default;
+  }
+  #menubar .saved,
+  #menubar .word,
+  .status-tools .views {
+    display: none;
+  }
+  #menubar .title {
+    flex: 1 1 auto;
+    margin-left: 4px;
+  }
+  #menubar [data-action] {
+    padding: 0 9px;
+  }
+  .opt-seg,
+  .opt-label {
+    display: none;
+  }
+  .opt-drop {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* The side view sits top right, clear of the views and zoom. */
+#stage #side-view {
+  top: 10px;
+  bottom: auto;
+  width: clamp(96px, 16%, 180px);
+}

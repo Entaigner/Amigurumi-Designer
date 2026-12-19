@@ -1,0 +1,8 @@
+{
+  "balls": [
+    { "id": "b1", "name": "Fixture body", "x": 0, "y": 0, "z": 0, "r": 6 },
+    { "id": "b2", "name": "Fixture head", "x": 0, "y": 9, "z": 0, "r": 4.5 },
+    { "id": "b3", "name": "Fixture tail", "x": 0, "y": 0, "z": -6.5, "r": 1.5 }
+  ],
+  "edits": [{ "ballId": "b2", "dir": { "x": 0, "y": 0.2, "z": 1 }, "type": "bobble" }]
+}

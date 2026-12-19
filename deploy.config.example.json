@@ -1,0 +1,8 @@
+{
+  "host": "deploy@app.example.org",
+  "liveDir": "/srv/amigurumi",
+  "prevDir": "/srv/amigurumi-prev",
+  "uploadDir": "/tmp/amigurumi-next",
+  "recordFile": "/srv/amigurumi-release.json",
+  "url": "https://app.example.org/"
+}
